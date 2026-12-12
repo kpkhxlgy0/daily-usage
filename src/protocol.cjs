@@ -176,9 +176,10 @@ function validateSnapshot(value, options = {}) {
     if (!exactKeys(value.pricing, ["basis", "asOf", "source"])
         || !concise(value.pricing.source, 512)) return invalid("invalid");
     const { basis, asOf } = value.pricing;
-    const currentPricing = asOf === Pricing.asOf && basis === (version === 4 ? "codex-standard-estimate" : "codex-base-estimate");
-    const priorPricing = asOf === "2026-11-16"
-        && ["codex-base-estimate", "standard-base-api", "standard"].includes(basis);
+    const expectedBasis = version === 4 ? Pricing.basis : "codex-base-estimate";
+    const currentPricing = asOf === Pricing.asOf && basis === expectedBasis;
+    const priorPricing = (asOf === "2026-11-18" && basis === expectedBasis)
+        || (asOf === "2026-11-16" && ["codex-base-estimate", "standard-base-api", "standard"].includes(basis));
     if (!currentPricing && !priorPricing) return invalid("invalid");
     try {
         if (Buffer.byteLength(JSON.stringify(value), "utf8") > MaxSnapshotBytes) return invalid("size");

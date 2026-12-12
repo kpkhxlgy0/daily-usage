@@ -172,6 +172,22 @@ test('unchanged parsed usage caches are reused and long requests keep the Standa
     assert.equal(report.pricing.basis, 'codex-standard-estimate');
 });
 
+test('GPT-6.3 Astra daily and weekly reports price cached requests on both sides of 272K', async t =>
+{
+    const f = await fixture(t);
+    const model = 'gpt-6.3-astra';
+    const usage = { cached: 200000, write: 10000, output: 1000 };
+    await f.write('sessions/astra.jsonl', [meta('root'), context('turn-1', model),
+        modern('short', { ...usage, input: 272000, writeTtl: '30m' }),
+        modern('long', { ...usage, input: 272001, writeTtl: '12h' }),
+        quota(Stamp, '2026-11-19T12:00:00Z', 25)]);
+    const report = await f.collector().scan();
+    const expected = { model, requests: 2, usd: 0.716 + 1.612016, unpricedRequests: 0, estimatedRequests: 0 };
+    assert.deepEqual(report.weekly.rows, [expected]);
+    assert.deepEqual(report.rows, [{ ...expected, date: '2026-11-16', inputTokens: 544001,
+        uncachedInputTokens: 124001, cachedInputTokens: 400000, cacheWriteTokens: 20000, outputTokens: 2000 }]);
+});
+
 test('models resolve by matching turn rather than last context and child session_id is not source identity', async t =>
 {
     const f = await fixture(t);

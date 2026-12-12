@@ -196,6 +196,12 @@ test(`${basis} November 16 pricing responses require an update and never become 
     assert.deepEqual(await f.get(), { status: "unavailable", error: "snapshot-unavailable" });
 });
 
+test("remote Standard reports from before GPT-6.3 Astra pricing require an update", async t => {
+    const f = fixture(t);
+    f.value.pricing.asOf = "2026-11-18";
+    assert.deepEqual(await f.get(), { status: "unavailable", error: "snapshot-update-required" });
+});
+
 for (const basis of [...PriorPricingBases, "codex-base-estimate November 18"])
 test(`${basis} legacy pricing responses preserve only a previously accepted estimate as stale`, async t => {
     const f = fixture(t);
@@ -209,7 +215,7 @@ test(`${basis} legacy pricing responses preserve only a previously accepted esti
     const latestLegacy = basis.endsWith("November 18");
     f.value = legacySample({ ...accepted, revision: 2, generatedAt: Now + 1,
         rows: [{ ...accepted.rows[0], usd: 0.825 }] }, latestLegacy ? "codex-base-estimate" : basis,
-    latestLegacy ? Pricing.asOf : "2026-11-16");
+    latestLegacy ? "2026-11-18" : "2026-11-16");
     const result = await f.get();
     assert.equal(result.status, "stale");
     assert.equal(result.error, "snapshot-update-required");

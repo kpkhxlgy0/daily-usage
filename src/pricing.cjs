@@ -1,6 +1,6 @@
 'use strict';
 
-const Pricing = Object.freeze({ basis: 'codex-standard-estimate', asOf: '2026-11-18',
+const Pricing = Object.freeze({ basis: 'codex-standard-estimate', asOf: '2026-12-12',
     source: 'https://developers.openai.com/api/docs/pricing.md' });
 const Million = 1000000;
 const LongContextInputTokens = 272000;
@@ -11,6 +11,7 @@ const LongCacheWriteMultiplier = 2.5;
 
 // Standard USD per million tokens: input, output, cached input.
 const Rates = new Map([
+    ['gpt-6.3-astra', [8, 40, 0.4]],
     ['gpt-6.2-astra', [8, 40, 0.4]],
     ['gpt-6.2-sol', [2, 10, 0.1]],
     ['gpt-6-astra', [10, 50, 1]],
